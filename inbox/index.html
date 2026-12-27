@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08152f">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://class3-starlight-29.patientwaffle65.chatgpt.site; base-uri 'none'; form-action 'none'"><title>班长收件箱 · 信计 3 班</title>
+<style>
+:root{color-scheme:dark;--gold:#ffe1a6;--dim:#b4c7e7;--rim:#e5c28d45;--serif:"Songti SC","Noto Serif CJK SC",SimSun,serif}
+*{box-sizing:border-box}body{margin:0;color:#fff6e3;background:#06122d radial-gradient(ellipse at 70% 0%,#243e76,transparent 72%) fixed;font:16px/1.7 system-ui,sans-serif;min-height:100vh}body:before{position:fixed;content:"";inset:0;z-index:-1;background-image:radial-gradient(circle,#ffffff55 .65px,transparent 1px),radial-gradient(circle,#ffe6af77 .8px,transparent 1px);background-size:73px 131px,173px 209px;background-position:0 0,16px 43px}
+button,input{color:inherit;font:inherit;border:1px solid var(--rim);border-radius:24px;padding:8px 17px;background:#0e2040aa}button{cursor:pointer;font-size:14px;min-height:42px}button:hover{border-color:var(--gold)}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+main{margin:auto;width:min(92vw,680px);padding:22px 0 66px}header,.bar,summary,.detail{display:flex;justify-content:space-between;align-items:center;gap:10px}
+header{border-bottom:1px solid var(--rim);padding-bottom:18px}header a{color:var(--gold);text-decoration:none;font:18px var(--serif);letter-spacing:.1em}
+[hidden]{display:none!important}#login{max-width:370px;margin:13vh auto 0;padding:32px 24px 38px;text-align:center;border:1px solid var(--rim);border-radius:24px;background:#0a1936bb;box-shadow:0 16px 64px #01082766}
+svg{width:88px;height:73px;filter:drop-shadow(0 4px 14px #ffdb9440)}
+h1,h2{font:normal 28px/1.5 var(--serif);letter-spacing:.1em;margin:12px 0;color:var(--gold)}
+p{color:var(--dim);font-size:14px;margin:6px auto 18px}input{width:100%;padding:11px 14px;border-radius:12px;margin-bottom:16px;background:#09152f}
+.gold,[aria-pressed=true]{background:linear-gradient(120deg,#fff0cf,#ffda93);color:#382614}#login button{width:100%;font-size:16px;min-height:48px;letter-spacing:.15em}
+#notice{color:#ffdb9a;text-align:center;margin:14px auto}#notice:empty{display:none}#mail{padding-top:20px}.bar{justify-content:start;gap:8px;flex-wrap:wrap}.bar button{padding:7px 15px}#refresh{margin-left:auto}
+#list{margin-top:18px}details{background:#112349eb;margin-bottom:12px;border:1px solid var(--rim);border-radius:16px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:16px 14px}summary::-webkit-details-marker{display:none}summary:after{content:'＋';color:var(--gold)}[open] summary:after{content:'−'}summary span{flex:1;font-size:16px}summary b{color:var(--gold);font-size:13px;min-width:14px}time{font-size:13px;color:var(--dim)}
+article{padding:22px 18px;background:#fff4de;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.95;font:17px/1.95 var(--serif);color:#352619}
+.detail{padding:8px 12px;font-size:13px;color:var(--dim)}.detail button{color:#ffc4af;border:0;background:transparent}
+#more{display:block;margin:18px auto}#empty{text-align:center;padding:56px 6px}small{font-size:13px;color:var(--dim)}
+@media(max-width:380px){summary{gap:5px;padding-inline:10px}time{font-size:12px}}
+</style></head>
+<body><main>
+<header><a href="../">✦　信计 3 班</a><button hidden id="exit">退出</button></header>
+<form id="login">
+<svg viewBox="0 0 100 78" fill="none" stroke="#ffdf9f" stroke-width="1.5" aria-hidden="true"><g transform="rotate(-9 50 40)"><rect x="11" y="19" width="78" height="49" rx="4" fill="#1b335d"/><path d="M12 21 50 49 88 21M13 66 40 42M87 66 60 42"/><circle cx="50" cy="48" r="8" fill="#e5b670"/><path d="M50 40Q50 48 57 48Q50 48 50 56Q50 48 43 48Q50 48 50 40" fill="#fff" stroke="none"/></g><path d="M75 0Q75 9 84 9Q75 9 75 18Q75 9 66 9Q75 9 75 0" fill="#fff1c4"/></svg>
+<h1>班长收件箱</h1><p>输入专属口令，查看同学的来信。</p>
+<input type="password" placeholder="收件箱口令" aria-label="收件箱口令" autocomplete="off" id="secret" required maxlength="128">
+<button class="gold" type="submit">打开收件箱</button></form>
+<section id="mail" hidden><h2>班长收件箱</h2>
+<p id="counts"></p><div class="bar"><button id="all" aria-pressed="true">全部</button><button id="newOnly" aria-pressed="false">未读</button><button id="refresh">刷新</button></div>
+<section id="list"></section><p id="empty">暂时没有来信</p><button id="more" hidden>查看更多</button>
+<small>时间按北京时间显示。署名由写信人选择，未经身份验证。请勿转发口令。</small>
+</section><div id="notice" role="status"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+let key='',filter='all',generation=0,expiry
+function lock(){
+ generation++;key='';$('secret').value='';$('login').hidden=false;$('login').querySelector('button').disabled=false
+ $('mail').hidden=$('exit').hidden=true;$('list').replaceChildren();$('counts').textContent=$('notice').textContent='';clearTimeout(expiry)
+}
+function resetTimer(){clearTimeout(expiry);expiry=setTimeout(()=>{lock();$('notice').textContent='已自动退出，请重新输入口令。'},900000)}
+window.addEventListener('pagehide',lock)
+$('exit').onclick=lock
+async function request(path){
+ const n=generation
+ resetTimer()
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000)
+ try{
+  const resp=await fetch('https://class3-starlight-29.patientwaffle65.chatgpt.site/api/inbox'+path,{method:'POST',headers:{'X-Inbox-Key':key},credentials:'omit',cache:'no-store',signal:controller.signal})
+  if(n!==generation)return
+  if(resp.status===401){lock();$('notice').textContent='口令不正确，请重新输入。';return}
+  if(!resp.ok)throw Error()
+  const data=await resp.json()
+  if(n===generation)return data
+ }catch{if(n===generation)$('notice').textContent='未能连接收件箱，请稍后重试。'}
+ finally{clearTimeout(timer)}
+}
+const dateFmt=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})
+let total=0,unread=0
+function counts(){$('counts').textContent='共 '+total+' 封来信　·　'+unread+' 封未读'}
+function letter(row){
+ const el=document.createElement('details')
+ el.innerHTML='<summary><b></b><span></span><time></time></summary><article></article><div class="detail"><span></span><button>删除</button></div>'
+ const q=s=>el.querySelector(s)
+ q('b').textContent=row.opened?'':'✦'
+ q('summary span').textContent=row.signature||'匿名同学'
+ q('time').textContent=dateFmt.format(new Date(row.received))
+ q('article').textContent=row.body
+ q('.detail span').textContent=row.signature?'自选署名':'匿名投递'
+ el.ontoggle=async()=>{
+  if(!el.open||row.opened)return
+  row.opened=1
+  if(await request('/'+row.seq+'/open')){
+   if(el.isConnected){q('b').textContent='';unread=Math.max(0,unread-1);counts()}
+  }else row.opened=0
+ }
+ q('button').onclick=async()=>{
+  if(!confirm('删除这封来信？删除后无法恢复。'))return
+  if(await request('/'+row.seq+'/delete'))load()
+ }
+ $('list').append(el)
+}
+async function load(before=''){
+ const n=++generation
+ $('notice').textContent='正在收取来信…'
+ const data=await request('?filter='+filter+'&before='+before)
+ if(!data||n!==generation)return
+ $('mail').hidden=$('exit').hidden=false;$('login').hidden=true;$('secret').value='';$('notice').textContent=''
+ if(!before)$('list').replaceChildren()
+ total=data.total;unread=data.unread;counts()
+ $('newOnly').setAttribute('aria-pressed',filter==='new');$('all').setAttribute('aria-pressed',filter==='all')
+ data.rows.forEach(letter)
+ $('empty').textContent=filter==='new'?'没有未读来信':'暂时没有来信'
+ $('empty').hidden=!!$('list').childElementCount
+ $('more').hidden=!data.more
+ $('more').onclick=()=>load(data.rows.at(-1).seq)
+}
+$('login').onsubmit=async e=>{e.preventDefault();filter='all';key=$('secret').value.trim();e.submitter.disabled=true;await load();e.submitter.disabled=false}
+$('refresh').onclick=()=>load()
+$('all').onclick=()=>{filter='all';load()}
+$('newOnly').onclick=()=>{filter='new';load()}
+</script></body></html>
